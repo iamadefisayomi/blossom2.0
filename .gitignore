@@ -44,3 +44,5 @@ next-env.d.ts
 
 # browser test output (screenshots, saved demo sessions)
 /.test-output/
+
+.vercel

@@ -6,11 +6,11 @@ const OUT = ".test-output"
 const SHOTS = process.env.SHOTS ? `${OUT}/shots` : null
 
 const ROLES = {
-  visitor: { email: null, start: ["/", "/login", "/signup", "/forgot-password"], own: /^\/(?!api|auth)/ },
-  parent: { email: "sarah.parent@example.com", start: ["/home", "/settings"], own: /^\/(home|discover|caregivers|bookings|circle|emergency|passport|messages|tax|payments|settings)/ },
-  caregiver: { email: "claire@example.com", start: ["/caregiver"], own: /^\/caregiver(\/|$)/ },
+  visitor: { email: null, start: ["/", "/login", "/signup", "/forgot-password", "/pricing", "/areas", "/legal/terms"], own: /^\/(?!api|auth)/ },
+  parent: { email: "sarah.parent@example.com", start: ["/home", "/settings", "/payments"], own: /^\/(home|discover|caregivers|bookings|circle|emergency|passport|messages|tax|payments|settings)/ },
+  caregiver: { email: "claire@example.com", start: ["/caregiver", "/caregiver/payouts"], own: /^\/caregiver(\/|$)/ },
   employer: { email: "elena.hr@example.com", start: ["/enterprise"], own: /^\/enterprise/ },
-  ops: { email: "ops@example.com", start: ["/ops"], own: /^\/ops/ },
+  ops: { email: "ops@example.com", start: ["/ops", "/ops/payments"], own: /^\/ops/ },
 } as const
 
 /** Detail pages such as /bookings/<uuid> share one template: visit a few of each. */

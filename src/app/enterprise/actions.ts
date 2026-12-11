@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
+import { notifyInvoice } from "@/emails/notify"
 import { requireUser } from "@/lib/auth"
 import { requireEmployer } from "@/lib/enterprise"
 
@@ -107,12 +108,13 @@ export async function addDependent(_: unknown, form: FormData) {
 }
 
 export async function generateInvoice(_: unknown, form: FormData) {
-  const { supabase } = await requireEmployer()
+  const { supabase, id } = await requireEmployer()
   const month = String(form.get("month") ?? "")
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { error: "Choose a month." }
   // The database adds up the vouchers, so the total can't be edited on the way.
   const { data, error } = await supabase.rpc("generate_invoice", { p_month: `${month}-01` })
   if (error) return { error: error.message }
+  notifyInvoice(data as string, id)
   revalidatePath("/enterprise/invoices")
   redirect(`/enterprise/invoices/${data}`)
 }

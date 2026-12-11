@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import type { EmailOtpType } from "@supabase/supabase-js"
+import { notifyWelcome } from "@/emails/notify"
 import { createClient } from "@/lib/supabase/server"
 
 /** Email confirmation / magic-link landing: exchanges the token for a session. */
@@ -11,7 +12,11 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient()
 
   let ok = false
-  if (token_hash && type) ok = !(await supabase.auth.verifyOtp({ type, token_hash })).error
+  if (token_hash && type) {
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash })
+    ok = !error
+    if (type === "signup" && data.user) notifyWelcome(data.user.id)
+  }
   else if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error
 
   const next = searchParams.get("next") ?? ""

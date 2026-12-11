@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
 import { requireUser } from "@/lib/auth"
+import { notifyPasswordChanged } from "@/emails/notify"
 import { NEIGHBOURHOODS } from "@/lib/constants"
 import { rateLimit } from "@/lib/rate-limit"
 
@@ -50,6 +51,7 @@ export async function changePassword(_: PasswordState, form: FormData): Promise<
   if (check.error) return { error: "Your current password isn't right." }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) return { error: error.message }
+  notifyPasswordChanged(id)
   return { ok: true }
 }
 

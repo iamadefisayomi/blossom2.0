@@ -1,10 +1,14 @@
 "use server"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 import { homeFor } from "@/lib/auth"
 import type { Role } from "@/lib/types"
 import { rateLimit } from "@/lib/rate-limit"
+import { sendPasswordReset, signUpByEmail } from "@/emails/account-links"
+import { notifyPasswordChanged } from "@/emails/notify"
+import { isMailConfigured, isRealAddress } from "@/emails/send"
 
 const SLOW_DOWN = "Too many attempts. Please wait a few minutes and try again."
 const origin = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
@@ -45,7 +49,20 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
 
   if (!(await rateLimit("signup", 5, 60 * 60_000)).ok) return { error: SLOW_DOWN }
   const { full_name, email, password, role } = parsed.data
+  if (!isRealAddress(email)) return { error: "Use an email address you can receive mail at." }
+  // Also limited per address, so nobody's inbox can be flooded.
+  if (!(await rateLimit("signup-email", 3, 60 * 60_000, email.toLowerCase())).ok) return { error: SLOW_DOWN }
   const supabase = await createClient()
+  if (isMailConfigured()) {
+    const result = await signUpByEmail({ full_name, email, password, role })
+    if ("error" in result) return { error: result.error }
+    // If Gmail is down, Supabase sends its plain version instead.
+    if (!result.sent) {
+      const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origin()}/auth/confirm` } })
+      if (error) return { error: "Your account was created, but we couldn't send the confirmation email. Please try again in a few minutes." }
+    }
+    return { message: "Check your inbox to confirm your email, then sign in." }
+  }
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -66,9 +83,18 @@ export async function requestPasswordReset(_: AuthState, form: FormData): Promis
   const parsed = z.email().safeParse(form.get("email"))
   if (!parsed.success) return { error: "Enter a valid email." }
   if (!(await rateLimit("reset", 5, 30 * 60_000)).ok) return { error: SLOW_DOWN }
+  const email = parsed.data
+  if (!(await rateLimit("reset-email", 3, 30 * 60_000, email.toLowerCase())).ok) return { error: SLOW_DOWN }
   const supabase = await createClient()
-  await supabase.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${origin()}/auth/confirm?next=/reset-password` })
-  // Always the same answer, whether or not the account exists.
+  // Sent after the reply, so neither the answer nor its speed shows whether the account exists.
+  after(async () => {
+    try {
+      if (isMailConfigured() && (await sendPasswordReset(email))) return
+      await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin()}/auth/confirm?next=/reset-password` })
+    } catch (e) {
+      console.error("password reset email failed:", e instanceof Error ? e.message : e)
+    }
+  })
   return { message: "If an account exists for that email, a reset link is on its way. It expires in 1 hour." }
 }
 
@@ -83,6 +109,7 @@ export async function updatePassword(_: AuthState, form: FormData): Promise<Auth
   if (!claims?.claims?.sub) return { error: "Your reset link has expired. Request a new one." }
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) return { error: error.message }
+  notifyPasswordChanged(claims.claims.sub)
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", claims.claims.sub).single<{ role: Role }>()
   redirect(homeFor(profile?.role ?? "parent"))
 }

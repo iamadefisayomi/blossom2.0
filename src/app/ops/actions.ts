@@ -1,6 +1,7 @@
 "use server"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { notifyCredential } from "@/emails/notify"
 import { requireUser } from "@/lib/auth"
 
 export async function reviewCredential(_: unknown, form: FormData) {
@@ -17,6 +18,7 @@ export async function reviewCredential(_: unknown, form: FormData) {
   const { id, status, note, risk } = parsed.data
   const { error } = await supabase.rpc("review_credential", { p_id: id, p_status: status, p_note: note || null, p_risk: risk ?? null })
   if (error) return { error: error.message }
+  notifyCredential(id)
   revalidatePath("/ops")
   return { ok: true }
 }

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
+import { notifyBookingAnswered, notifyIncident, notifySessionFinished } from "@/emails/notify"
 import { requireUser } from "@/lib/auth"
 import { LANGUAGES, PHILOSOPHIES } from "@/lib/constants"
 
@@ -16,6 +17,7 @@ export async function acceptOffer(offerId: string) {
   const { supabase } = await caregiver()
   const { data, error } = await supabase.rpc("accept_dispatch_offer", { p_offer: uuid.parse(offerId) })
   if (error) return { error: error.message }
+  notifyBookingAnswered(data as string)
   redirect(`/caregiver/bookings/${data}`)
 }
 
@@ -27,13 +29,15 @@ export async function declineOffer(offerId: string) {
 
 export async function respondToBooking(bookingId: string, accept: boolean) {
   const { supabase, id } = await caregiver()
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("bookings")
     .update({ status: accept ? "confirmed" : "cancelled" })
     .eq("id", uuid.parse(bookingId))
     .eq("caregiver_id", id)
     .eq("status", "requested")
+    .select("id")
   if (error) return { error: error.message }
+  if (changed.length) notifyBookingAnswered(bookingId)
   revalidatePath(`/caregiver/bookings/${bookingId}`)
   revalidatePath("/caregiver")
   return { ok: true }
@@ -92,6 +96,7 @@ export async function logIncident(_: unknown, form: FormData) {
   const { booking_id, child_id, severity, summary, details } = parsed.data
   const { error } = await supabase.from("incidents").insert({ booking_id, caregiver_id: id, child_id: child_id || null, severity, summary, details: details || null })
   if (error) return { error: error.message }
+  notifyIncident(booking_id, severity)
   await supabase.from("session_events").insert({ booking_id, author_id: id, kind: "incident", title: `${severity[0].toUpperCase()}${severity.slice(1)} incident: ${summary}`, body: details || null })
   revalidatePath(`/caregiver/bookings/${booking_id}`)
   return { ok: true }
@@ -102,6 +107,7 @@ export async function checkout(_: unknown, form: FormData) {
   const bookingId = uuid.parse(form.get("booking_id"))
   const { error } = await supabase.rpc("checkout_session", { p_booking: bookingId, p_summary: String(form.get("summary") ?? "").slice(0, 2000) })
   if (error) return { error: error.message }
+  notifySessionFinished(bookingId)
   revalidatePath(`/caregiver/bookings/${bookingId}`)
   return { ok: true }
 }

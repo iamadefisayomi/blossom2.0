@@ -8,6 +8,7 @@ import { Elapsed } from "@/components/shared/elapsed"
 import { LiveRefresh } from "@/components/shared/live-refresh"
 import { cancelDispatch } from "@/app/(parent)/actions"
 import { requireUser } from "@/lib/auth"
+import { advanceDispatch } from "@/lib/dispatch"
 import { dateTime, money, SCENARIO_LABEL, time } from "@/lib/format"
 
 const TIER_NAME = ["", "Primary circle", "On-call backup", "Agency safety net", "Open network"]
@@ -19,7 +20,7 @@ export default async function DispatchPage({ params }: PageProps<"/emergency/[id
   const { supabase, id } = await requireUser(["parent"])
 
   // Escalate tiers if their windows have passed (idempotent).
-  await supabase.rpc("advance_dispatch", { p_dispatch: dispatchId })
+  await advanceDispatch(supabase, dispatchId)
   const [{ data: d }, { data: address }] = await Promise.all([
     supabase.from("dispatches").select("id, scenario, starts_at, ends_at, max_rate_cents, status, current_tier, booking_id, created_at").eq("id", dispatchId).eq("parent_id", id).maybeSingle(),
     supabase.rpc("dispatch_address", { p_dispatch: dispatchId }),

@@ -6,6 +6,7 @@ import { DateTile, EmptyState, PageHeader, Panel, PanelTitle, Pill, Stat, STATUS
 import { OfferActions, RequestActions } from "@/components/caregiver/offer-actions"
 import { LiveRefresh } from "@/components/shared/live-refresh"
 import { requireUser } from "@/lib/auth"
+import { advanceDispatch } from "@/lib/dispatch"
 import { bookingHours, bookingTotalCents, dateTime, money, SCENARIO_LABEL, STATUS_LABEL, time } from "@/lib/format"
 import { BOOKING_COLUMNS, type Booking } from "@/lib/types"
 
@@ -27,7 +28,7 @@ export default async function CaregiverHome() {
     supabase.from("bookings").select(BOOKING_COLUMNS).eq("caregiver_id", id).neq("status", "cancelled").order("starts_at"),
   ])
   // let offer windows escalate / expire
-  await Promise.all((offers ?? []).map((o) => supabase.rpc("advance_dispatch", { p_dispatch: (o.dispatch as unknown as { id: string }).id })))
+  await Promise.all((offers ?? []).map((o) => advanceDispatch(supabase, (o.dispatch as unknown as { id: string }).id)))
   const { data: parents } = await supabase
     .from("profiles")
     .select("id, full_name, avatar_url, neighbourhood")

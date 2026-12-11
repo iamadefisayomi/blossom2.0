@@ -2,7 +2,9 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { z } from "zod"
+import { notifyBookingCancelled, notifyBookingRequested, notifyReview } from "@/emails/notify"
 import { requireUser } from "@/lib/auth"
+import { alertNewDispatch } from "@/lib/dispatch"
 import { zonedToISO, zoneFor } from "@/lib/format"
 
 const uuid = z.uuid()
@@ -89,18 +91,21 @@ export async function requestBooking(_: unknown, form: FormData) {
   const { error: e2 } = await supabase.from("booking_children").insert(children.map((child_id) => ({ booking_id: booking.id, child_id })))
   if (e2) return { error: e2.message }
   await supabase.from("conversations").upsert({ parent_id: id, caregiver_id }, { onConflict: "parent_id,caregiver_id", ignoreDuplicates: true })
+  notifyBookingRequested(booking.id)
   redirect(`/bookings/${booking.id}`)
 }
 
 export async function cancelBooking(bookingId: string) {
   const { supabase, id } = await parent()
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from("bookings")
     .update({ status: "cancelled" })
     .eq("id", uuid.parse(bookingId))
     .eq("parent_id", id)
     .in("status", ["requested", "confirmed"])
+    .select("id")
   if (error) return { error: error.message }
+  if (changed.length) notifyBookingCancelled(bookingId)
   revalidatePath(`/bookings/${bookingId}`)
   revalidatePath("/bookings")
   return { ok: true }
@@ -115,6 +120,7 @@ export async function submitReview(_: unknown, form: FormData) {
   const { booking_id, rating, body } = parsed.data
   const { error } = await supabase.from("reviews").insert({ booking_id, parent_id: id, rating, body: body || null })
   if (error) return { error: error.code === "23505" ? "You've already reviewed this booking." : error.message }
+  notifyReview(booking_id, rating)
   revalidatePath(`/bookings/${booking_id}`)
   return { ok: true }
 }
@@ -169,6 +175,7 @@ export async function startDispatch(_: unknown, form: FormData) {
     p_children: children,
   })
   if (error) return { error: error.message }
+  await alertNewDispatch(data as string)
   redirect(`/emergency/${data}`)
 }
 

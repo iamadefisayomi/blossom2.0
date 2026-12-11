@@ -1,5 +1,6 @@
 import "server-only"
 import type Stripe from "stripe"
+import { notifyPaid, notifyPayout, notifyRefunded } from "@/emails/notify"
 import { PLATFORM_FEE_BPS, siteUrl, stripe } from "@/lib/stripe"
 import { adminClient } from "@/lib/supabase/admin"
 import type { Payment } from "@/lib/types"
@@ -88,8 +89,9 @@ export async function applyCheckout(session: Stripe.Checkout.Session) {
     if (!intentId) throw new Error(`payment ${data.id}: no payment intent`)
     const intent = await stripe().paymentIntents.retrieve(intentId, { expand: ["latest_charge"] })
     const charge = intent.latest_charge as Stripe.Charge | null
-    const { error } = await db.rpc("settle_payment", { p_payment: data.id, p_intent: intentId, p_charge: charge?.id ?? null, p_receipt: charge?.receipt_url ?? null })
+    const { data: newlyPaid, error } = await db.rpc("settle_payment", { p_payment: data.id, p_intent: intentId, p_charge: charge?.id ?? null, p_receipt: charge?.receipt_url ?? null })
     if (error) throw new Error(error.message)
+    if (newlyPaid) notifyPaid(data.id)
     await sendWaitingTransfers({ paymentId: data.id })
   } else if (session.status === "complete") {
     // Bank debits confirm days later.
@@ -130,6 +132,7 @@ export async function sendWaitingTransfers(filter: { paymentId: string } | { car
         { idempotencyKey: `transfer_${t.id}` },
       )
       await db.from("transfers").update({ status: "sent", stripe_transfer_id: sent.id, sent_at: new Date().toISOString() }).eq("id", t.id)
+      notifyPayout(t.id)
     } catch (e) {
       // Stays "waiting": retried on the next payment or account update.
       console.error(`transfer ${t.id} failed`, e instanceof Error ? e.message : e)
@@ -144,8 +147,10 @@ export async function applyRefund(paymentId: string) {
   for (const t of data ?? []) {
     if (t.stripe_transfer_id) await stripe().transfers.createReversal(t.stripe_transfer_id, {}, { idempotencyKey: `reversal_${t.id}` })
   }
+  const { data: before } = await db.from("payments").select("status").eq("id", paymentId).maybeSingle()
   const { error } = await db.rpc("refund_payment", { p_payment: paymentId })
   if (error) throw new Error(error.message)
+  if (before?.status === "paid") notifyRefunded(paymentId)
 }
 
 /** Copies a caregiver's payout status from Stripe, then sends anything that was waiting for it. */
