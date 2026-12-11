@@ -1,0 +1,195 @@
+{
+  "@context": [
+    "https://schema.org",
+    "https://w3id.org/security/v2",
+    {
+      "ccya": "https://data.ontario.ca/def/ccya#",
+      "cra": "https://www.canada.ca/en/revenue-agency/services/tax/statutory-audit#",
+      "kin": "https://schema.kinandcanopy.ca/enterprise/v2#"
+    }
+  ],
+  "@type": ["GovernmentService", "TaxDossier", "kin:StatutoryAuditVoucher"],
+  "@id": "urn:uuid:8cd2b48e-9102-4a11-bca5-1823904811a2",
+  "voucherIdentifier": "KC-8941",
+  "statutoryStatus": "AuditedAndCryptographicallySealed",
+  "auditBatch": {
+    "batchIdentifier": "CA-SHP-2025Q1-AUDIT",
+    "jurisdiction": "CA-ON",
+    "statutoryAuditPeriod": {
+      "startDate": "2025-01-01T00:00:00-05:00",
+      "endDate": "2025-03-31T23:59:59-05:00"
+    },
+    "certificateReference": "CERT-KC-2025-Q1-CA-8842-SHPF"
+  },
+  "employerSponsor": {
+    "@type": "Corporation",
+    "legalName": "Shopify Inc. — Canadian Operations",
+    "businessNumber": "80234 1120 RC0001",
+    "headquartersAddress": {
+      "@type": "PostalAddress",
+      "streetAddress": "33 Spadina Avenue",
+      "addressLocality": "Toronto",
+      "addressRegion": "ON",
+      "postalCode": "M5V 2J9",
+      "addressCountry": "CA"
+    },
+    "corporateSubsidyPolicy": "Kin & Canopy Emergency Childcare Backup Program (ITA Section 18(1)(a))"
+  },
+  "employeeBeneficiary": {
+    "@type": "Person",
+    "name": "Marcus Vance",
+    "jobTitle": "VP Product Design",
+    "workdayEmployeeId": "SHP-90211",
+    "costCenterCode": "CC-310 (Product Design)",
+    "workplaceHub": "Ottawa Tech Center (Remote Hybrid)",
+    "corporateEmail": "m.vance@shopify.com",
+    "residenceAddress": {
+      "@type": "PostalAddress",
+      "addressLocality": "Ottawa (The Glebe / Bank St.)",
+      "addressRegion": "ON",
+      "addressCountry": "CA",
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 45.4215,
+        "longitude": -75.6972
+      }
+    }
+  },
+  "verifiedDependent": {
+    "@type": "Person",
+    "name": "Oliver Vance",
+    "birthDate": "2020-09-14",
+    "age": 4,
+    "eligibilityVerification": {
+      "program": "Junior Kindergarten (JK)",
+      "schoolBoard": "Ottawa-Carleton District School Board (OCDSB)",
+      "schoolName": "First Avenue Public School",
+      "verificationMethod": "OCDSB Student Information Direct API Link",
+      "verificationStatus": "VERIFIED_ACTIVE"
+    }
+  },
+  "caregiverCredentials": {
+    "@type": "Person",
+    "name": "Ananya Sharma, RECE",
+    "professionalLicensure": {
+      "regulatoryBody": "College of Early Childhood Educators (CECE Ontario)",
+      "registrationNumber": "104822",
+      "standing": "Good Standing (Active)",
+      "realTimePingTimestamp": "2025-02-03T07:18:22Z",
+      "registrySyncToken": "reg_cece_104822_ott",
+      "ceceDirectVerificationUrl": "https://www.college-ece.ca/public-register/104822"
+    },
+    "criminalVulnerabilityClearance": {
+      "clearanceType": "Police Vulnerable Sector Check (VSC Level 3)",
+      "issuingAgencies": ["Waterloo Regional Police Service", "Ottawa Police Service"],
+      "referenceNumber": "WRPS/OPS VSC #2024-8819",
+      "clearanceDate": "2024-11-12",
+      "expirationDate": "2025-11-12",
+      "status": "CLEARED_NO_RECORDS"
+    },
+    "firstAidCertifications": [
+      {
+        "authority": "Canadian Red Cross",
+        "certificateType": "Pediatric First Aid & CPR-C / AED",
+        "expiryDate": "2026-11-30",
+        "verificationCode": "CRC-PED-889102-CA"
+      }
+    ],
+    "insuranceAndLiability": {
+      "wsibPolicyNumber": "WSIB-ON-992144",
+      "statutoryCoverageRatio": "1:1 Sole In-Home Emergency Care",
+      "umbrellaCoverage": "$10,000,000 CAD Commercial General Liability"
+    }
+  },
+  "disruptionEvent": {
+    "@type": "kin:DisruptionTrigger",
+    "category": "Severe Weather / Civic School Closure",
+    "bulletinIdentifier": "Env Canada / City of Ottawa #WS-2025-02",
+    "triggerDescription": "OCDSB Emergency School Shutdown & Ottawa Transit Severe Weather Protocol due to major blizzard and rapid temperature plunge.",
+    "publicTransitStatus": "OC Transpo Severe Weather Protocol (05:45 EST)",
+    "schoolBoardStatus": "OCDSB Ottawa Schools Fully Closed",
+    "dispatchRequestedAt": "2025-02-03T06:56:14-05:00",
+    "caregiverDispatchedAt": "2025-02-03T07:04:30-05:00",
+    "caregiverArrivedAt": "2025-02-03T07:18:22-05:00",
+    "dispatchSlaFulfilledMinutes": 22.1
+  },
+  "biometricDoorstepHandshake": {
+    "arrivalNfcToken": "nfc_in_8cd2b48e_071822",
+    "arrivalTimestamp": "2025-02-03T07:18:22.481-05:00",
+    "arrivalGeo": {
+      "lat": 45.4215,
+      "lng": -75.6972,
+      "accuracyMeters": 4.2
+    },
+    "departureNfcToken": "nfc_out_8cd2b48e_151849",
+    "departureTimestamp": "2025-02-03T15:18:49.102-05:00",
+    "departureGeo": {
+      "lat": 45.4215,
+      "lng": -75.6972,
+      "accuracyMeters": 3.8
+    },
+    "verifiedCareDurationMinutes": 480,
+    "verifiedBillableHours": 8.0,
+    "handshakeProtocol": "Encrypted Two-Factor Biometric BLE/NFC with Device Attestation"
+  },
+  "financialSplitAndPayroll": {
+    "currency": "CAD",
+    "hourlyBlendedBillingRate": 28.00,
+    "totalGrossHours": 8.0,
+    "grossAmountInvoiced": 224.00,
+    "employerCorporateSubsidy": {
+      "amount": 209.00,
+      "percentageAbsorption": 93.30,
+      "taxDeductibilityBasis": "Income Tax Act (R.S.C., 1985, c. 1 (5th Supp.)) s. 18(1)(a)"
+    },
+    "employeePayrollCopay": {
+      "amount": 15.00,
+      "payrollBatchReference": "Batch PR-CC-COP-15-8821",
+      "workdayDeductionCode": "WD-PR-CA-ECHILD-8821",
+      "settlementStatus": "AUTO_RECONCILED_PRE_TAX"
+    },
+    "settlementRail": "Interac B2B Automated Clearinghouse to Ottawa Provider Escrow"
+  },
+  "canadianStatutoryTaxAttestation": {
+    "statutoryFramework": "Canada Revenue Agency (CRA) Interpretation Bulletin IT-470R §27 (Employees' Fringe Benefits)",
+    "benefitClassification": "Non-Taxable Employment Benefit (Unforeseen Emergency Child Care to maintain operational continuity)",
+    "craTaxSlipTreatment": {
+      "form": "T4 Statement of Remuneration Paid",
+      "box40TaxableFringeBenefit": 0.00,
+      "box40Designation": "Box 40 Nil (Statutory Tax-Exempt Emergency Benefit)",
+      "auditorKey": "CRA-OTT-AUD-2025-01"
+    },
+    "ontarioStatute": "Child Care and Early Years Act (CCEYA 2014, S.O. 2014, c. 11, O. Reg. 137/15)",
+    "retentionGuarantee": {
+      "statute": "Income Tax Act (R.S.C., 1985, c. 1 (5th Supp.)) s. 230(4)",
+      "retentionPeriodYears": 7,
+      "validThrough": "2032-03-31T23:59:59-05:00",
+      "cloudResidency": "AWS ca-central-1 (Montreal) & Azure Canada East (Toronto)",
+      "privacyStandards": "PIPEDA / PHIPA Tier IV Enterprise Encryption"
+    }
+  },
+  "proof": {
+    "type": "Ed25519Signature2020",
+    "created": "2025-02-03T15:20:11Z",
+    "verificationMethod": "did:key:z6MkuV8s8cd2b48e91024a11bca51823904811a2#key-1",
+    "proofPurpose": "assertionMethod",
+    "canonicalizationAlgorithm": "URDNA2015",
+    "digestAlgorithm": "SHA-256",
+    "sha256Fingerprint": "8cd2b48e9102b5e2fc9123894101e4a11c82b99201f84bce12740a892b154a11",
+    "jws": "eyJhbGciOiJFZERTQSI...8cd2b48e9102...4a11...kNc92P0wLzK",
+    "attestingAuthorities": [
+      {
+        "role": "Chief Regulatory Officer & General Counsel",
+        "name": "M. Alistair MacIntyre, LL.B.",
+        "keyId": "0x8F92..A4E1",
+        "entity": "Kin & Canopy Care Networks Inc. Trust Engine"
+      },
+      {
+        "role": "Registrar & Dean of Pediatric Standards",
+        "name": "Dr. Céline Bouchard, Ed.D., RECE #41029",
+        "keyId": "0xC310..98BD",
+        "entity": "Ontario College of Early Childhood Educators Liaison Board"
+      }
+    ]
+  }
+}
